@@ -2,8 +2,9 @@ import { useParams, useSearchParams } from "react-router-dom";
 import SideNavBar from "./SideNavBar";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { fetchMovieDetails } from "../../api/api";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import MovieDetailsFallback from "../MovieDetailsFallback";
+import Reviews from "../Reviews";
 
 export default function MovieDetailsCard() {
   return (
@@ -14,19 +15,17 @@ export default function MovieDetailsCard() {
 }
 
 function MovieDetailsContent() {
+  const [showReviews, setShowReviews] = useState(false);
+
   const searchParams = useParams();
   const movieId = searchParams.movieId;
   const [params] = useSearchParams();
   const type = params.get("type");
 
-  console.log(type);
-
   const { data } = useSuspenseQuery({
     queryKey: ["movieDetails", movieId],
     queryFn: () => fetchMovieDetails(movieId!, type!),
   });
-
-  console.log(data);
 
   const {
     backdrop_path,
@@ -50,8 +49,8 @@ function MovieDetailsContent() {
 
   return (
     <div className="bg-red-100">
-      <SideNavBar id={imdb_id!} title={title} />
-
+      <SideNavBar id={imdb_id!} title={title} toggleReviews={setShowReviews} />
+      {showReviews && <Reviews toggleReviews={setShowReviews} />}
       <img
         src={
           !backdrop_path

@@ -60,3 +60,19 @@ export async function fetchTrending(type: string) {
   return data;
   // return MovieDetailsSchema.parse(data);
 }
+
+export async function fetchReviews(type: string, id: string) {
+  const res = await fetch(
+    `${BASE_URL}/${type}/${id}/reviews?language=en-US&page=1`,
+    options,
+  );
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch reviews");
+  }
+
+  const data = await res.json();
+  console.log(data);
+
+  return data;
+}
